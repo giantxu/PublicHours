@@ -1,0 +1,38 @@
+name: macOS and Windows
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+        python: ['3.11', '3.12', '3.13']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m playwright install chromium --only-shell
+      - run: python -m pytest -q
+      - run: python -m public_hours examples/公益小时申报示例.xlsx --check
+      - if: matrix.os == 'windows-latest'
+        shell: cmd
+        run: |
+          python -m venv --system-site-packages .venv
+          call check.bat examples\公益小时申报示例.xlsx
+      - if: matrix.os == 'macos-latest'
+        run: |
+          python -m venv --system-site-packages .venv
+          ./check.command examples/公益小时申报示例.xlsx

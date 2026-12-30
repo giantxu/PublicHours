@@ -1,0 +1,6 @@
+# 复制到用户主目录下的 .publichours/config.yaml
+browser: chromium  # chromium / chrome / msedge
+qr_wait_seconds: 120
+use_imsentry: true
+username: ""
+lawyer: ""  # 可选，核对当前律师姓名
