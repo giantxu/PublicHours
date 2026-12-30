@@ -4,6 +4,14 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      macos_runner:
+        description: macOS runner (Intel by default, Apple Silicon on demand)
+        type: choice
+        options:
+          - macos-26-intel
+          - macos-latest
+        default: macos-26-intel
 permissions:
   contents: read
 jobs:
@@ -11,7 +19,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os:
+          - ${{ inputs.macos_runner || 'macos-26-intel' }}
+          - windows-latest
         python: ['3.11', '3.12', '3.13']
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -27,12 +37,12 @@ jobs:
       - run: python -m playwright install chromium --only-shell
       - run: python -m pytest -q
       - run: python -m public_hours examples/公益小时申报示例.xlsx --check
-      - if: matrix.os == 'windows-latest'
+      - if: runner.os == 'Windows'
         shell: cmd
         run: |
           python -m venv --system-site-packages .venv
           call check.bat examples\公益小时申报示例.xlsx
-      - if: matrix.os == 'macos-latest'
+      - if: runner.os == 'macOS'
         run: |
           python -m venv --system-site-packages .venv
           ./check.command examples/公益小时申报示例.xlsx
